@@ -1,0 +1,42 @@
+name: Publish v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Ma-Jt/abyssal-station' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the finished file and publish the first stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'v1.0.0 already exists. Leaving it intact.'
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 -H 'Accept: application/vnd.github.raw+json' -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/docs/index.html?ref=$GITHUB_SHA" > 'Abyssal-Station-IX.html'
+          echo '07fc015dc06539dc8ade7448ed1ad6818e6fffcbc9d4186f30dde79c12b1e871  Abyssal-Station-IX.html' | sha256sum --check
+          cat > notes.md <<'NOTES'
+          **[Abyssal-Station-IX.html](https://github.com/Ma-Jt/abyssal-station/releases/download/v1.0.0/Abyssal-Station-IX.html)**（1.95 MiB）
+
+          双击文件，在支持 WebGL 2 的浏览器中即可离线交互观赏。
+
+          未来深海科研基地与海底施工平台交互式 3D 场景，构建于完整层状海底岩台底座之上，支持自由拖拽、旋转、缩放与界面方向按键操控，内置派出潜艇（TRITON-09 巡航与跟随视角）、派出 3 名饱和潜水员、派出 ROV 巡检、80 吨龙门吊与水下焊接重型施工、360° 主动声呐扫描及 4 档深海照明切换。
+
+          [在线观看](https://ma-jt.github.io/abyssal-station/)　·　[图文介绍](https://github.com/Ma-Jt/abyssal-station#readme)
+
+          <details><summary>SHA-256</summary>
+
+          `07fc015dc06539dc8ade7448ed1ad6818e6fffcbc9d4186f30dde79c12b1e871`
+
+          </details>
+          NOTES
+          gh release create v1.0.0 'Abyssal-Station-IX.html' --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '深渊九号 · v1.0.0' --notes-file notes.md

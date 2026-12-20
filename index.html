@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ABYSSAL STATION IX · 深渊九号深海基地与海底施工平台</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23051624' stroke='%234fe8ff' stroke-width='2'/><circle cx='16' cy='16' r='5' fill='%23f07428'/></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Full-Viewport 3D WebGL Canvas -->
+  <canvas id="viewport" aria-label="ABYSSAL STATION IX 3D 深海基地交互视口"></canvas>
+
+  <!-- Atmospheric Entry Loading & Descent Telemetry Overlay -->
+  <div id="loading-screen" role="status" aria-live="polite" aria-label="正在初始化深渊九号深海基地">
+    <div class="loading-backdrop-grid" aria-hidden="true"></div>
+    <div class="loading-depth-rail loading-depth-rail--left" aria-hidden="true">
+      <span>-0500M</span>
+      <span>-1500M</span>
+      <span>-2500M</span>
+      <span>-3500M</span>
+      <span>-3840M</span>
+    </div>
+    <div class="loading-depth-rail loading-depth-rail--right" aria-hidden="true">
+      <span>050 BAR</span>
+      <span>150 BAR</span>
+      <span>250 BAR</span>
+      <span>350 BAR</span>
+      <span>384 BAR</span>
+    </div>
+
+    <div class="loading-panel">
+      <div class="loading-topline">
+        <span class="loading-live-dot"></span>
+        <span class="loading-sector">MARIANA ABYSSAL TRENCH · SECTOR IX</span>
+        <span class="loading-tag">DESCENT LINK</span>
+      </div>
+
+      <!-- Animated Rotating SVG Sonar Radar Reticle -->
+      <div class="sonar-reticle-wrap" aria-hidden="true">
+        <svg class="sonar-reticle" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="sonarBgGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0b3146" stop-opacity="0.58" />
+              <stop offset="68%" stop-color="#041825" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#020c14" stop-opacity="0.92" />
+            </radialGradient>
+            <linearGradient id="sonarWedgeGrad" x1="110" y1="110" x2="188" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4fe8ff" stop-opacity="0.04" />
+              <stop offset="65%" stop-color="#4fe8ff" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#4fe8ff" stop-opacity="0.52" />
+            </linearGradient>
+          </defs>
+
+          <!-- Radar Base Disc -->
+          <circle cx="110" cy="110" r="98" fill="url(#sonarBgGrad)" stroke="rgba(94,198,232,0.3)" stroke-width="1" />
+
+          <!-- Outer Counter-Rotating Gimbal Arcs -->
+          <g class="sonar-outer-ring">
+            <circle cx="110" cy="110" r="105" stroke="rgba(79,232,255,0.28)" stroke-width="1.2" stroke-dasharray="18 10 4 10" />
+            <path d="M 110 3 A 107 107 0 0 1 163 17" stroke="#f07428" stroke-width="2" stroke-linecap="round" />
+            <path d="M 110 217 A 107 107 0 0 1 57 203" stroke="#4fe8ff" stroke-width="1.6" stroke-linecap="round" />
+          </g>
+
+          <!-- Concentric Range Rings -->
+          <circle cx="110" cy="110" r="76" stroke="rgba(94,198,232,0.2)" stroke-width="0.9" stroke-dasharray="3 4" />
+          <circle cx="110" cy="110" r="52" stroke="rgba(94,198,232,0.22)" stroke-width="0.9" />
+          <circle cx="110" cy="110" r="28" stroke="rgba(94,198,232,0.26)" stroke-width="0.9" />
+
+          <!-- Crosshair & Diagonal Reticles -->
+          <line x1="110" y1="12" x2="110" y2="208" stroke="rgba(94,198,232,0.18)" stroke-width="0.9" />
+          <line x1="12" y1="110" x2="208" y2="110" stroke="rgba(94,198,232,0.18)" stroke-width="0.9" />
+          <line x1="41" y1="41" x2="179" y2="179" stroke="rgba(94,198,232,0.1)" stroke-width="0.8" />
+          <line x1="179" y1="41" x2="41" y2="179" stroke="rgba(94,198,232,0.1)" stroke-width="0.8" />
+
+          <!-- Cardinal Ticks -->
+          <path d="M110 12V20 M110 200V208 M12 110H20 M200 110H208" stroke="#4fe8ff" stroke-width="1.6" />
+
+          <!-- Sweeping Sonar Wedge -->
+          <g class="sonar-sweep-group">
+            <path d="M 110 110 L 110 14 A 96 96 0 0 1 186 52 Z" fill="url(#sonarWedgeGrad)" />
+            <line x1="110" y1="110" x2="110" y2="14" stroke="#80f2ff" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="110" cy="14" r="2.2" fill="#d8fbff" />
+          </g>
+
+          <!-- Seabed Echo Blips -->
+          <circle class="sonar-blip sonar-blip--1" cx="144" cy="76" r="2.6" fill="#4fe8ff" />
+          <circle class="sonar-blip sonar-blip--2" cx="76" cy="138" r="2.2" fill="#f07428" />
+          <circle class="sonar-blip sonar-blip--3" cx="152" cy="134" r="2.0" fill="#4fe8ff" />
+
+          <!-- Center Station Lock Core -->
+          <circle class="sonar-core-pulse" cx="110" cy="110" r="9" stroke="#4fe8ff" stroke-width="1.2" />
+          <polygon points="110,104 116,110 110,116 104,110" fill="rgba(79,232,255,0.22)" stroke="#4fe8ff" stroke-width="1.3" />
+          <circle cx="110" cy="110" r="2.2" fill="#e6f7ff" />
+        </svg>
+      </div>
+
+      <!-- Title & Subtitle -->
+      <div class="loading-title-block">
+        <h1 class="loading-title">ABYSSAL STATION IX</h1>
+        <p class="loading-subtitle">深渊九号 · 深海基地与海底施工平台</p>
+      </div>
+
+      <!-- Live Descent Depth & Pressure Readouts -->
+      <div class="loading-readouts">
+        <div class="loading-readout-cell">
+          <span class="readout-label">下潜深度 · DEPTH</span>
+          <span id="load-depth" class="readout-value">-0,000 m</span>
+        </div>
+        <div class="loading-readout-divider" aria-hidden="true"></div>
+        <div class="loading-readout-cell">
+          <span class="readout-label">静水压强 · PRESSURE</span>
+          <span id="load-pressure" class="readout-value readout-value--accent">1.0 BAR</span>
+        </div>
+      </div>
+
+      <!-- 5 Subsystem Initialization Lines -->
+      <ul class="load-steps" aria-label="子系统初始化进度">
+        <li id="load-step-0" class="load-step is-active">
+          <span class="step-dot"></span>
+          <span class="step-idx">01</span>
+          <span class="step-name">海底岩台地形与水体散射</span>
+          <span class="step-state">同步中</span>
+        </li>
+        <li id="load-step-1" class="load-step">
+          <span class="step-dot"></span>
+          <span class="step-idx">02</span>
+          <span class="step-name">核心主舱与全景观测穹顶</span>
+          <span class="step-state">待命</span>
+        </li>
+        <li id="load-step-2" class="load-step">
+          <span class="step-dot"></span>
+          <span class="step-idx">03</span>
+          <span class="step-name">龙门吊与海底重型施工平台</span>
+          <span class="step-state">待命</span>
+        </li>
+        <li id="load-step-3" class="load-step">
+          <span class="step-dot"></span>
+          <span class="step-idx">04</span>
+          <span class="step-name">潜艇船坞与地热能源阵列</span>
+          <span class="step-state">待命</span>
+        </li>
+        <li id="load-step-4" class="load-step">
+          <span class="step-dot"></span>
+          <span class="step-idx">05</span>
+          <span class="step-name">潜艇·潜水员·ROV交互编队</span>
+          <span class="step-state">待命</span>
+        </li>
+      </ul>
+
+      <!-- Glowing Progress Bar -->
+      <div class="load-progress-wrap">
+        <div class="load-progress-meta">
+          <span class="load-progress-label">ABYSSAL CORE INITIALIZATION</span>
+          <span id="load-pct" class="load-pct">0%</span>
+        </div>
+        <div class="load-bar-track">
+          <div id="load-bar-fill" class="load-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Interactive HUD (starts subtly hidden until loading finishes) -->
+  <div id="hud" class="is-hidden">
+    <!-- Top-Left: Station Telemetry Card -->
+    <section class="hud-card hud-telemetry" aria-label="基地遥测状态">
+      <div class="telemetry-header">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1.5" y="1.5" width="29" height="29" rx="5" fill="rgba(79,232,255,0.08)" stroke="rgba(94,198,232,0.45)" stroke-width="1.2" />
+            <circle cx="16" cy="15" r="7.5" stroke="#4fe8ff" stroke-width="1.5" />
+            <path d="M10.5 19.5C12.2 17.6 14 16.8 16 16.8C18 16.8 19.8 17.6 21.5 19.5" stroke="#f07428" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="16" cy="12.6" r="2.1" fill="#e6f5fc" />
+            <line x1="7" y1="24.5" x2="25" y2="24.5" stroke="rgba(94,198,232,0.55)" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-name-row">
+            <span class="brand-name">ABYSSAL STATION IX</span>
+            <span class="live-pill"><span class="live-pill-dot"></span>ONLINE</span>
+          </div>
+          <div class="brand-sub">深海科研基地与海底施工平台</div>
+        </div>
+      </div>
+
+      <div class="telemetry-metrics">
+        <div class="metric-item">
+          <span class="metric-label">深度</span>
+          <span class="metric-value">-3,840m</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">水压</span>
+          <span class="metric-value">384.2 BAR</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">水温</span>
+          <span class="metric-value">1.8°C</span>
+        </div>
+        <div class="metric-item metric-item--light">
+          <span class="metric-label">照明</span>
+          <span id="hud-light-mode" class="metric-value metric-value--light">标准作业照明</span>
+        </div>
+      </div>
+
+      <div class="fleet-status-grid" aria-label="编队实时状态">
+        <div id="status-sub" class="fleet-badge" data-state="idle">
+          <span class="badge-dot"></span>
+          <span class="badge-text">潜艇: 船坞待命</span>
+        </div>
+        <div id="status-diver" class="fleet-badge" data-state="idle">
+          <span class="badge-dot"></span>
+          <span class="badge-text">潜水员: 气闸待命</span>
+        </div>
+        <div id="status-rov" class="fleet-badge" data-state="idle">
+          <span class="badge-dot"></span>
+          <span class="badge-text">ROV: 巡检待机</span>
+        </div>
+        <div id="status-rig" class="fleet-badge" data-state="idle">
+          <span class="badge-dot"></span>
+          <span class="badge-text">施工: 常规运转</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top-Right: Camera Presets & Utility Controls -->
+    <aside class="hud-top-right" aria-label="镜头与视角控制">
+      <div class="hud-card hud-camera-card">
+        <div class="panel-micro-head">
+          <span class="micro-head-title">镜头视角 · CAMERA ARRAY</span>
+          <span class="micro-head-tag">8 CH</span>
+        </div>
+        <!-- Dynamically populated from CAMERA_PRESETS in config.js -->
+        <div id="camera-presets" class="camera-presets-grid" role="group" aria-label="镜头机位预设"></div>
+      </div>
+
+      <div class="hud-utility-row" role="group" aria-label="视口辅助控制">
+        <button id="btn-auto-orbit" type="button" class="util-btn" aria-pressed="false" title="开启/关闭自动环绕镜头">
+          <svg class="util-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M14.8 9A5.8 5.8 0 1 1 12.9 4.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M13.2 2.4V5.1H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>自动环绕</span>
+        </button>
+
+        <button id="btn-follow-sub" type="button" class="util-btn" aria-pressed="false" title="镜头锁定跟随探索潜艇">
+          <svg class="util-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.2" stroke="currentColor" stroke-width="1.4" />
+            <circle cx="9" cy="9" r="1.5" fill="currentColor" />
+            <path d="M9 1.8V4.1 M9 13.9V16.2 M1.8 9H4.1 M13.9 9H16.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span>潜艇跟随</span>
+        </button>
+
+        <button id="btn-audio" type="button" class="util-btn" aria-pressed="false" title="开启/静音深海环境音效">
+          <svg class="util-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M3 7.2H5.8L9.6 4V14L5.8 10.8H3V7.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M12.3 6.5C13.4 7.5 13.4 10.5 12.3 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M14.4 4.7C16.2 6.7 16.2 11.3 14.4 13.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span>深海音效</span>
+        </button>
+
+        <button id="btn-toggle-hud" type="button" class="util-btn util-btn--hud" aria-pressed="false" title="切换精简无遮挡视角 (H)">
+          <svg class="util-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.4" />
+            <path d="M5.5 6.5H8 M10 11.5H12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span class="util-label">精简视角</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Bottom-Left: Tactical Event Log (Compact 3-line telemetry feed) -->
+    <section class="hud-card hud-log-card" aria-label="任务动态日志">
+      <div class="panel-micro-head">
+        <span class="micro-head-title">任务日志 · TACTICAL LOG</span>
+        <span class="micro-head-dot"></span>
+      </div>
+      <div id="mission-log" class="mission-log" role="log" aria-live="polite"></div>
+    </section>
+
+    <!-- Bottom-Center: Interactive Mission Command Dock -->
+    <nav id="mission-dock" class="hud-card mission-dock" aria-label="深海任务调度台">
+      <button id="btn-sub" type="button" class="cmd-btn cmd-btn--primary" aria-pressed="false">
+        <span class="cmd-led" aria-hidden="true"></span>
+        <span class="cmd-icon" aria-hidden="true">
+          <svg viewBox="0 0 22 22" fill="none">
+            <path d="M3.5 12.2C3.5 9.6 6.2 8 11.2 8C15.5 8 18.8 9.7 18.8 12.2C18.8 14.6 15.6 16.1 11.2 16.1C6.2 16.1 3.5 14.7 3.5 12.2Z" stroke="currentColor" stroke-width="1.6" />
+            <path d="M9.5 8V5.2H13V8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            <circle cx="14.5" cy="12" r="1.4" fill="currentColor" />
+            <path d="M2 10.4V14 M2 12.2H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="cmd-label">派出潜艇</span>
+      </button>
+
+      <button id="btn-divers" type="button" class="cmd-btn" aria-pressed="false">
+        <span class="cmd-led" aria-hidden="true"></span>
+        <span class="cmd-icon" aria-hidden="true">
+          <svg viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="7.5" r="3.4" stroke="currentColor" stroke-width="1.6" />
+            <path d="M9.3 7.5H12.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M6.2 18.2C6.6 14.6 8.3 12.6 11 12.6C13.7 12.6 15.4 14.6 15.8 18.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M14.2 6.8L17.2 5.4V12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="cmd-label">派出潜水员</span>
+      </button>
+
+      <button id="btn-rov" type="button" class="cmd-btn" aria-pressed="false">
+        <span class="cmd-led" aria-hidden="true"></span>
+        <span class="cmd-icon" aria-hidden="true">
+          <svg viewBox="0 0 22 22" fill="none">
+            <rect x="6" y="7" width="10" height="7.5" rx="2" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="11" cy="10.8" r="1.7" stroke="currentColor" stroke-width="1.4" />
+            <path d="M3 8.2H6 M16 8.2H19 M3 13.2H6 M16 13.2H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M8.2 14.5L6.5 18 M13.8 14.5L15.5 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="cmd-label">派出ROV巡检</span>
+      </button>
+
+      <div class="dock-sep" aria-hidden="true"></div>
+
+      <button id="btn-construction" type="button" class="cmd-btn cmd-btn--rig" aria-pressed="false">
+        <span class="cmd-led" aria-hidden="true"></span>
+        <span class="cmd-icon" aria-hidden="true">
+          <svg viewBox="0 0 22 22" fill="none">
+            <path d="M4 18V5.5H18V18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 9H18" stroke="currentColor" stroke-width="1.4" />
+            <path d="M11 9V14.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M9.2 15.8C9.2 14.8 10 14.2 11 14.2C12 14.2 12.8 14.8 12.8 15.8C12.8 16.8 11.9 17.5 11 17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="cmd-label">重型施工</span>
+      </button>
+
+      <button id="btn-sonar" type="button" class="cmd-btn cmd-btn--sonar">
+        <span class="cmd-led" aria-hidden="true"></span>
+        <span class="cmd-icon" aria-hidden="true">
+          <svg viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="11" r="2.2" fill="currentColor" />
+            <path d="M7.2 7.2A5.4 5.4 0 0 1 14.8 7.2 M14.8 14.8A5.4 5.4 0 0 1 7.2 14.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M4.6 4.6A9 9 0 0 1 17.4 4.6 M17.4 17.4A9 9 0 0 1 4.6 17.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.72" />
+          </svg>
+        </span>
+        <span class="cmd-label">声呐扫描</span>
+      </button>
+
+      <button id="btn-lighting" type="button" class="cmd-btn">
+        <span class="cmd-led" aria-hidden="true"></span>
+        <span class="cmd-icon" aria-hidden="true">
+          <svg viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="11" r="3.4" stroke="currentColor" stroke-width="1.6" />
+            <path d="M11 3.2V5.4 M11 16.6V18.8 M3.2 11H5.4 M16.6 11H18.8 M5.5 5.5L7.1 7.1 M14.9 14.9L16.5 16.5 M16.5 5.5L14.9 7.1 M7.1 14.9L5.5 16.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="cmd-label">照明切换</span>
+      </button>
+    </nav>
+
+    <!-- Bottom-Right: On-Screen Directional Orbit & Zoom Keypad -->
+    <section id="nav-pad" class="hud-card nav-pad" aria-label="方向旋转与缩放控制">
+      <div class="panel-micro-head">
+        <span class="micro-head-title">视角操控 · ORBIT</span>
+      </div>
+      <div class="nav-pad-body">
+        <div class="nav-dpad" role="group" aria-label="方向旋转按键">
+          <button id="nav-up" type="button" class="nav-btn nav-btn--up" aria-label="向上俯仰镜头" title="向上俯仰">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 10.5L8 5.5L12.5 10.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button id="nav-left" type="button" class="nav-btn nav-btn--left" aria-label="向左环绕镜头" title="向左环绕">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10.5 3.5L5.5 8L10.5 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button id="nav-reset" type="button" class="nav-btn nav-btn--center" aria-label="重置默认视角" title="重置默认视角">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="8" cy="8" r="1.1" fill="currentColor" />
+            </svg>
+          </button>
+
+          <button id="nav-right" type="button" class="nav-btn nav-btn--right" aria-label="向右环绕镜头" title="向右环绕">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M5.5 3.5L10.5 8L5.5 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button id="nav-down" type="button" class="nav-btn nav-btn--down" aria-label="向下俯仰镜头" title="向下俯仰">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 5.5L8 10.5L12.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="nav-zoom-col" role="group" aria-label="缩放按键">
+          <button id="nav-zoom-in" type="button" class="nav-btn nav-btn--zoom" aria-label="拉近镜头" title="拉近视角">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 3.5V12.5 M3.5 8H12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+          </button>
+          <span class="nav-zoom-label">缩放</span>
+          <button id="nav-zoom-out" type="button" class="nav-btn nav-btn--zoom" aria-label="拉远镜头" title="拉远视角">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8H12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Simulated Mouse Cursor Director Overlay (hidden until enabled) -->
+  <div id="sim-cursor-layer" aria-hidden="true">
+    <div id="sim-drag-ring" class="sim-drag-ring">
+      <svg class="sim-drag-ring-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="24" stroke="rgba(79,232,255,0.68)" stroke-width="1.6" stroke-dasharray="9 6" />
+        <path d="M32 3L35 8H29L32 3Z M32 61L35 56H29L32 61Z M3 32L8 29V35L3 32Z M61 32L56 29V35L61 32Z" fill="#4fe8ff" />
+      </svg>
+    </div>
+
+    <div id="sim-cursor" class="sim-cursor">
+      <svg class="sim-cursor-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="simCursorShadow" x="-30%" y="-25%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#01070d" flood-opacity="0.88" />
+            <feDropShadow dx="0" dy="0" stdDeviation="1.2" flood-color="#4fe8ff" flood-opacity="0.45" />
+          </filter>
+        </defs>
+        <g filter="url(#simCursorShadow)">
+          <!-- Tip sits exactly at (2, 2); wrapper offsets (-2, -2) in viewBox units so pointer tip is exact -->
+          <path
+            d="M2.2 2.2 L2.2 24.4 L8.4 18.8 L12.9 28.4 L16.5 26.7 L12.0 17.2 L20.4 17.2 Z"
+            fill="#f1f9fd"
+            stroke="#06141e"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M3.9 5.5 L3.9 20.6 L8.5 16.4 L16.2 15.9 Z"
+            fill="none"
+            stroke="rgba(79,232,255,0.52)"
+            stroke-width="0.9"
+            stroke-linejoin="round"
+          />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

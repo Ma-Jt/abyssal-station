@@ -1,0 +1,10 @@
+.DS_Store
+.Rhistory
+__pycache__/
+*.pyc
+.venv/
+qa/
+output/
+scripts/
+*.mp4
+*.wav
