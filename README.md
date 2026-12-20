@@ -33,3 +33,5 @@
 [离线单文件网页](深渊九号_ABYSSAL_STATION_IX.html)内嵌 Three.js r160、程序化 PBR 工业舱体与玄武岩贴图、自定义深海体积光束与焦散着色器、4× MSAA HDR 选择性辉光与 ACES Filmic 水下调色管线、Web Audio 离线合成深海声景；仓库同时保留模块化源码 [index.html](index.html)、[styles.css](styles.css)、[src/](src/)、[vendor/](vendor/)、[build_standalone.py](build_standalone.py) 与本地启动脚本 [启动.command](启动.command)。
 
 在项目根目录执行 `python3 build_standalone.py` 可重新构建 `深渊九号_ABYSSAL_STATION_IX.html` 与 GitHub Pages 发布的 `docs/index.html`。可比较同系列 3D 场景[《雨夜便利店街角》](https://github.com/Ma-Jt/rainy-konbini-diorama)、[《洄湾 · 赛博夜城》](https://github.com/Ma-Jt/lumenbay-cyberpunk)、[《Nivalis · 冰谷观测站》](https://github.com/Ma-Jt/nivalis-ice-canyon)与[《瓶中沧海》](https://github.com/Ma-Jt/ocean-in-a-bottle)。
+
+制作模型　`Gemini 4 Neon`
